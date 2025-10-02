@@ -1,0 +1,72 @@
+{% extends 'cats/base.html' %}
+
+{% block content %}
+<h2 class="text-2xl font-bold mb-4">{{ profile_user.username }}’s Profile 🐾</h2>
+
+<!-- Debug Info -->
+<p>Logged-in user: {{ user.username }}</p>
+<p>Profile owner: {{ profile_user.username }}</p>
+<p>Number of boards: {{ boards.count }}</p>
+<p>Number of images: {{ images.count }}</p>
+
+<h3 class="text-xl font-semibold mb-2">Boards</h3>
+<ul class="mb-6">
+    {% for board in boards %}
+        <li>{{ board.name }}</li>
+    {% empty %}
+        <p>No boards yet.</p>
+    {% endfor %}
+</ul>
+
+<h3 class="text-xl font-semibold mb-2">Uploaded Cat Images</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+    {% for img in images %}
+    <div class="bg-white rounded-lg shadow-md overflow-hidden relative group">
+        <img src="{{ img.image.url }}" alt="{{ img.title }}" class="w-full h-60 object-cover">
+        <div class="p-3">
+            <p>{{ img.title }}</p>
+
+            <!-- Delete button only for profile owner -->
+            {% if user == profile_user %}
+                <a href="{% url 'delete_image' img.id %}" class="text-red-500 mt-2 inline-block hover:underline">Delete</a>
+            {% endif %}
+
+            <!-- Save / Saved button -->
+            <button class="save-btn bg-blue-500 text-white px-3 py-1 rounded mt-2"
+                    data-id="{{ img.id }}">
+                {% if user in img.saved_by.all %}
+                    Saved
+                {% else %}
+                    Save
+                {% endif %}
+            </button>
+            <p class="text-sm text-gray-500">{{ img.saved_by.count }} saved</p>
+        </div>
+    </div>
+    {% empty %}
+        <p>No uploads yet. 🐱</p>
+    {% endfor %}
+</div>
+
+<!-- Optional: AJAX Script for Save Button -->
+<script>
+document.querySelectorAll(".save-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        const imageId = button.getAttribute("data-id");
+        
+        fetch(`/save/${imageId}/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Accept": "application/json"
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            button.textContent = data.saved ? "Saved" : "Save";
+        });
+    });
+});
+</script>
+
+{% endblock %}

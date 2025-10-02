@@ -1,0 +1,41 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# Django migrations (optional, but often ignored)
+*/migrations/*.py
+*/migrations/*.pyc
+
+# Database files
+*.sqlite3
+
+# Logs
+*.log
+
+# IDE/editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node modules (if using JS frontend)
+node_modules/
+
+# Static files collected (if using Django collectstatic)
+staticfiles/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Python test cache
+.pytest_cache/

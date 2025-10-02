@@ -1,0 +1,110 @@
+{% extends 'cats/base.html' %}
+
+{% block content %}
+<div class="container mx-auto mt-6">
+
+    <!-- Tabs -->
+    <div class="flex border-b border-gray-300 mb-4">
+        <button id="feedTab" class="px-4 py-2 font-semibold border-b-2 border-blue-500 focus:outline-none">Cats Feed 🐱</button>
+        <button id="savedTab" class="px-4 py-2 font-semibold border-b-2 border-transparent focus:outline-none hover:border-blue-500">Saved Pins</button>
+    </div>
+
+    <!-- Cats Feed Section -->
+    <div id="feedSection">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {% for img in images %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden relative group">
+                <img src="{{ img.image.url }}" alt="{{ img.title }}" class="w-full h-60 object-cover">
+                <div class="p-3">
+                    <p>{{ img.title }}</p>
+
+                    {% if user == img.user %}
+                        <a href="{% url 'delete_image' img.id %}" class="text-red-500 mt-2 inline-block hover:underline">Delete</a>
+                    {% endif %}
+
+                    <button class="save-btn bg-blue-500 text-white px-3 py-1 rounded mt-2"
+                            data-id="{{ img.id }}">
+                        {% if user in img.saved_by.all %}
+                            Saved
+                        {% else %}
+                            Save
+                        {% endif %}
+                    </button>
+                    <p class="text-sm text-gray-500">{{ img.saved_by.count }} saved</p>
+                </div>
+            </div>
+            {% empty %}
+                <p>No pins yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Saved Pins Section -->
+    <div id="savedSection" class="hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {% for img in saved_images %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden relative group">
+                <img src="{{ img.image.url }}" alt="{{ img.title }}" class="w-full h-60 object-cover">
+                <div class="p-3">
+                    <p>{{ img.title }}</p>
+                    <button class="save-btn bg-blue-500 text-white px-3 py-1 rounded mt-2"
+                            data-id="{{ img.id }}">Saved</button>
+                    <p class="text-sm text-gray-500">{{ img.saved_by.count }} saved</p>
+                </div>
+            </div>
+            {% empty %}
+                <p>No saved pins yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Tab Switching JS -->
+<script>
+const feedTab = document.getElementById("feedTab");
+const savedTab = document.getElementById("savedTab");
+const feedSection = document.getElementById("feedSection");
+const savedSection = document.getElementById("savedSection");
+
+feedTab.addEventListener("click", () => {
+    feedSection.classList.remove("hidden");
+    savedSection.classList.add("hidden");
+    feedTab.classList.add("border-blue-500");
+    feedTab.classList.remove("border-transparent");
+    savedTab.classList.remove("border-blue-500");
+    savedTab.classList.add("border-transparent");
+});
+
+savedTab.addEventListener("click", () => {
+    feedSection.classList.add("hidden");
+    savedSection.classList.remove("hidden");
+    savedTab.classList.add("border-blue-500");
+    savedTab.classList.remove("border-transparent");
+    feedTab.classList.remove("border-blue-500");
+    feedTab.classList.add("border-transparent");
+});
+</script>
+
+<!-- Save Button AJAX -->
+<script>
+document.querySelectorAll(".save-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        const imageId = button.getAttribute("data-id");
+        
+        fetch(`/save/${imageId}/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Accept": "application/json"
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            button.textContent = data.saved ? "Saved" : "Save";
+        });
+    });
+});
+</script>
+
+{% endblock %}

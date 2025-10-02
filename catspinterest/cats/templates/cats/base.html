@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cat Pinterest 🐱</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+
+    <!-- Navbar -->
+    <nav class="bg-pink-200 p-4 flex justify-between items-center">
+        <a href=" {% if user.is_authenticated %}{% url 'feed' %}{% else %}{% url 'login' %}{% endif %}"class="font-bold text-xl">🐾 CatPinterest</a>
+        <div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'upload_image' %}" class="mr-4">Upload</a>
+                <a href="{% url 'create_board' %}" class="mr-4">New Board</a>
+                <a href="{% url 'profile' user.username %}" class="mr-4">Profile</a>
+                <a href="{% url 'logout' %}" class="bg-red-400 px-3 py-1 rounded text-white">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="mr-4">Login</a>
+                <a href="{% url 'register' %}" class="bg-green-400 px-3 py-1 rounded text-white">Register</a>
+            {% endif %}
+
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <body class="bg-gray-100">
+        {% block content %}{% endblock %}
+    </body>
+
+
+</body>
+</html>
+{% load static %}
+<link rel="stylesheet" href="{% static 'cats/styles.css' %}">
